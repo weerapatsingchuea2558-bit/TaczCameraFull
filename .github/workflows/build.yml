@@ -1,0 +1,30 @@
+name: Build TaczCamera AntEgg
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Organize src folder
+        run: |
+          mkdir -p src
+          if [ -f main.cpp ]; then mv main.cpp src/; fi
+      - name: Clone CaramelClient SDK
+        run: git clone --recurse-submodules https://github.com ../CaramelClient
+      - name: Build Android arm64 .so
+        run: |
+          cmake -B build \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-28
+          cmake --build build
+      - name: Package .AntEgg
+        run: |
+          cp build/libtacz_camera.so .
+          zip TaczJavaCamera.AntEgg mod.json libtacz_camera.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaczJavaCamera-AntEgg
+          path: TaczJavaCamera.AntEgg
+          
