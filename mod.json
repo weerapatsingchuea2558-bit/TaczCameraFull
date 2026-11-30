@@ -1,0 +1,9 @@
+{
+  "id": "tacz_java_camera_full",
+  "name": "TACZ Java Camera & Scope System",
+  "version": "2.0.0",
+  "author": "CustomDev",
+  "description": "Full Java TACZ camera system for CaramelClient.",
+  "entry": "libtacz_camera.so",
+  "min_loader_version": "1.0.0"
+}
