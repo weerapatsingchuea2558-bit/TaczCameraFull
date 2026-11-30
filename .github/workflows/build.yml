@@ -6,12 +6,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Organize src folder
         run: |
           mkdir -p src
           if [ -f main.cpp ]; then mv main.cpp src/; fi
-      - name: Clone CaramelClient SDK
-        run: git clone --recurse-submodules https://github.com ../CaramelClient
+
+      - name: Clone SweetLoader / GlowberryClient SDK
+        run: |
+          git clone --recurse-submodules https://github.com ../CaramelClient || \
+          git clone --recurse-submodules https://github.com ../CaramelClient
+          find ../CaramelClient -maxdepth 4
+
       - name: Build Android arm64 .so
         run: |
           cmake -B build \
@@ -19,12 +25,13 @@ jobs:
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-28
           cmake --build build
+
       - name: Package .AntEgg
         run: |
           cp build/libtacz_camera.so .
           zip TaczJavaCamera.AntEgg mod.json libtacz_camera.so
+
       - uses: actions/upload-artifact@v4
         with:
           name: TaczJavaCamera-AntEgg
           path: TaczJavaCamera.AntEgg
-          
